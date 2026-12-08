@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation project(':common')
     implementation project(':match')
+    implementation project(':analysis')
 
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
