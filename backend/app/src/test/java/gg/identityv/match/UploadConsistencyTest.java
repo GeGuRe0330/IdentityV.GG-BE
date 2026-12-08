@@ -65,6 +65,11 @@ class UploadConsistencyTest {
         }).when(storageService).save(anyString(), any(InputStream.class));
     }
 
+    @BeforeEach
+    void targetThisThread() {
+        faults.target = Thread.currentThread();
+    }
+
     @AfterEach
     void reset() {
         faults.mode.set(Fault.NONE);
@@ -128,6 +133,8 @@ class UploadConsistencyTest {
 
         final AtomicReference<Fault> mode = new AtomicReference<>(Fault.NONE);
         final AtomicReference<String> uploadKey = new AtomicReference<>();
+        /** 비동기 리스너의 커밋이 아니라 업로드를 부른 스레드의 커밋에만 장애를 낸다. */
+        volatile Thread target;
         @EventListener
         void onUpload(UploadCreated event) {
             if (mode.get() == Fault.LISTENER_THROWS) {
@@ -167,7 +174,8 @@ class UploadConsistencyTest {
                     (proxy, method, args) -> {
                         try {
                             Object result = method.invoke(target, args);
-                            if (method.getName().equals("commit") && faults.getObject().mode.get() == Fault.COMMIT_RESPONSE_LOST) {
+                            if (method.getName().equals("commit") && faults.getObject().mode.get() == Fault.COMMIT_RESPONSE_LOST
+                                    && faults.getObject().target == Thread.currentThread()) {
                                 faults.getObject().mode.set(Fault.NONE);
                                 throw new SQLException("connection lost after commit", "08006");
                             }

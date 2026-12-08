@@ -1,0 +1,11 @@
+package gg.identityv.analysis.application;
+
+import gg.identityv.analysis.domain.JobStatus;
+import gg.identityv.analysis.domain.Stage;
+
+/**
+ * @param percent    판정 단계까지 포함한 전체 진행률. 워커가 끝나도 100이 아닐 수 있다
+ * @param queueAhead 대기 중일 때만. 먼저 등록된 미처리 작업 수로, 큐의 실제 순서와 다를 수 있는 <b>추정값</b>
+ */
+public record AnalysisStatus(Long matchId, JobStatus status, Stage stage, int percent, Long queueAhead) {
+}

@@ -27,6 +27,15 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:identityv}
     password: ${RABBITMQ_PASSWORD:}
+    # 브로커가 받았는지 확인하고, 어느 큐에도 못 들어가면 돌려받는다.
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        # 처리에 실패한 메시지를 무한히 다시 받지 않고 DLQ로 보낸다.
+        default-requeue-rejected: false
 
   modulith:
     events:
