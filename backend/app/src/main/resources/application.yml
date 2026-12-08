@@ -16,6 +16,12 @@ spring:
       hibernate:
         format_sql: true
 
+  # 원본 영상은 520~700MB. 임시 파일로 디스크에 받은 뒤 저장소로 복사한다(메모리에 올리지 않는다).
+  servlet:
+    multipart:
+      max-file-size: 1GB
+      max-request-size: 1025MB
+
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -26,3 +32,10 @@ spring:
     events:
       republish-outstanding-events-on-restart: true
       completion-mode: DELETE
+
+server:
+  tomcat:
+    # 업로드 폼은 영상 1개 + 지정값 10개라 기본값(10)을 넘는다.
+    max-part-count: 20
+    # 용량 초과 요청의 남은 본문을 어느 정도 읽어야 413 응답이 클라이언트에 도착한다.
+    max-swallow-size: 100MB
