@@ -99,6 +99,12 @@ public class Upload extends BaseEntity {
         return upload;
     }
 
+    public void applyAnalysis(String proxyKey, String screenProfile, long durationMs) {
+        this.proxyKey = proxyKey;
+        this.screenProfile = screenProfile;
+        this.durationMs = durationMs;
+    }
+
     /** 원본 파일을 지운 뒤 호출한다. */
     public void removeOriginal() {
         this.videoKey = null;

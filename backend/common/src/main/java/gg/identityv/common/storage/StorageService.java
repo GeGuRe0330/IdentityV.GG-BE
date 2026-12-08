@@ -20,6 +20,9 @@ public interface StorageService {
 
     boolean exists(String key);
 
+    /** 바이트 수. 파일이 없으면 {@link java.nio.file.NoSuchFileException}. */
+    long size(String key) throws IOException;
+
     /** 파일이 없으면 아무 일도 하지 않는다. */
     void delete(String key) throws IOException;
 }

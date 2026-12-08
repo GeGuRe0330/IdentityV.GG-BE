@@ -15,7 +15,7 @@ MAX_GAP_READS = 5
 WHITE_TEXT_THRESHOLD = 170
 OCR_TIMEOUT_SECONDS = 10
 
-_REMAINING = re.compile(r"(?<!\d)([0-5])\s*개\s*남")
+_REMAINING = re.compile(r"(?<!\d)([0-5])\s*개\s*[남낭]")  # "남"을 "낭"으로 읽기도 한다.
 # "생존자가 탈출구를 열 수 있습니다". 인식기가 "탈"을 "랄·항"으로, "열"을 "몇·연·얻"으로 읽어서
 # 실제 영상에서도 흔들리지 않은 "출구를" 부분만 본다.
 _GATES_OPEN = re.compile(r"[출울]\s*구\s*를")
