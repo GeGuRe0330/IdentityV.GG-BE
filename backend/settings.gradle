@@ -1,4 +1,5 @@
 rootProject.name = 'identityv'
 
 include 'common'
+include 'match'
 include 'app'

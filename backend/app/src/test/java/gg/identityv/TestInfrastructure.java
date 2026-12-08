@@ -11,7 +11,7 @@ import org.testcontainers.containers.RabbitMQContainer;
  * 앱이 먼저 종료된 뒤 컨테이너가 꺼진다. 통합 테스트에서 {@code @Import(TestInfrastructure.class)}로 쓴다.
  */
 @TestConfiguration(proxyBeanMethods = false)
-class TestInfrastructure {
+public class TestInfrastructure {
 
     @Bean
     @ServiceConnection
