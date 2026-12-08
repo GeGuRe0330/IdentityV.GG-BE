@@ -25,3 +25,15 @@ jobs:
       # Testcontainers는 러너의 Docker를 그대로 쓴다.
       - name: Build & test
         run: ./gradlew build --parallel
+
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 로컬과 같은 이미지에서 돌린다 (ffmpeg, Tesseract 한국어 포함).
+      - name: Build test image
+        run: docker build --target test -t idv-worker-test worker
+
+      - name: Test
+        run: docker run --rm idv-worker-test

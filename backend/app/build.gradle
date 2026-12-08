@@ -29,4 +29,6 @@ dependencies {
 // 로컬 실행은 dev 프로필. 프로필을 지정하지 않으면 저장 경로가 없어 앱이 시작하지 않는다.
 tasks.named('bootRun') {
     environment 'SPRING_PROFILES_ACTIVE', System.getenv('SPRING_PROFILES_ACTIVE') ?: 'dev'
+    // 워커 컨테이너(docker-compose)와 같은 폴더를 쓴다.
+    environment 'STORAGE_DIR', System.getenv('STORAGE_DIR') ?: new File(rootDir.parentFile, 'storage').absolutePath
 }

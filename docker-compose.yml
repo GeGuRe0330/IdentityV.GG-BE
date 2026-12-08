@@ -1,4 +1,4 @@
-# 로컬 개발용 인프라. 앱은 backend에서 ./gradlew :app:bootRun 으로 실행한다.
+# 로컬 개발용 인프라와 분석 워커. API 서버는 backend에서 ./gradlew :app:bootRun 으로 실행한다.
 services:
   postgres:
     image: postgres:17-alpine
@@ -29,6 +29,23 @@ services:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       retries: 10
+
+  worker:
+    build:
+      context: ./worker
+      target: runtime
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: identityv
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-identityv}
+      STORAGE_DIR: /data/storage
+    volumes:
+      # API 서버(bootRun)와 같은 폴더를 본다.
+      - ./storage:/data/storage
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   postgres-data:
