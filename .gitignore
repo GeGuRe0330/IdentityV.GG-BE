@@ -32,3 +32,17 @@ application-local.yaml
 .classpath
 .project
 bin/
+
+# Python worker
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# 영상과 로컬 저장소 (git에 넣지 않는다)
+*.mp4
+*.MP4
+*.mov
+*.MOV
+/storage/

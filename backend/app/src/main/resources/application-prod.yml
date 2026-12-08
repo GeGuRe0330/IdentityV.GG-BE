@@ -1,0 +1,7 @@
+server:
+  forward-headers-strategy: framework
+
+identityv:
+  storage:
+    # 볼륨 마운트 경로(워커와 공유). 빠뜨리면 StorageProperties 검사에서 시작에 실패한다.
+    root: ${STORAGE_DIR}
