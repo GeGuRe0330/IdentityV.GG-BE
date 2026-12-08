@@ -1,0 +1,35 @@
+# 로컬 개발용 인프라. 앱은 backend에서 ./gradlew :app:bootRun 으로 실행한다.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: identityv
+      POSTGRES_USER: identityv
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-identityv}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identityv -d identityv"]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: identityv
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-identityv}
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
