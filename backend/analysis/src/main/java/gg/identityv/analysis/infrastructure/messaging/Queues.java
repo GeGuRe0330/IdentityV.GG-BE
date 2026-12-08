@@ -5,6 +5,7 @@ public final class Queues {
 
     public static final String REQUEST = "analysis.request";
     public static final String PROGRESS = "analysis.progress";
+    public static final String RESULT = "analysis.result";
     public static final String DEAD_LETTER = "analysis.dlq";
     public static final String DEAD_LETTER_EXCHANGE = "analysis.dlx";
 

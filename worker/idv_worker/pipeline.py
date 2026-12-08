@@ -88,12 +88,9 @@ class Pipeline:
         if proxy_key is None:
             proxy_key = prefix + "proxy.mp4"
             report("DOWNSCALING")
-            try:
-                with self.storage.writing(proxy_key) as temp:
-                    make_proxy(source, temp, proxy_height(info.width, info.height), info.duration_ms,
-                               lambda ratio: report("DOWNSCALING", ratio))
-            except UnreadableVideo:
-                return self._verify_failed(job_id, "video", "undecodable")
+            with self.storage.writing(proxy_key) as temp:
+                make_proxy(source, temp, proxy_height(info.width, info.height), info.duration_ms,
+                           lambda ratio: report("DOWNSCALING", ratio))
 
         reads = self._read_cipher_alert(self.storage.path(proxy_key), profile, info.duration_ms, report)
         report("DETECTING")

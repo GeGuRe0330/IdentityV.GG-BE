@@ -114,3 +114,12 @@ def test_progress_delivery_failure_does_not_fail_the_analysis(storage, failing_s
     assert result["status"] == "DONE"
     assert storage.read_json("analysis/1/result.json")["status"] == "DONE"
 
+
+def test_conversion_failure_keeps_the_original(storage, monkeypatch):
+    make_video(storage, 1366, 1024)
+    monkeypatch.setattr("idv_worker.video.FFMPEG_THREADS", "not-a-number")  # 정보는 읽히지만 변환이 실패한다.
+
+    result, _ = run(storage)
+
+    assert result["status"] == "FAILED"
+

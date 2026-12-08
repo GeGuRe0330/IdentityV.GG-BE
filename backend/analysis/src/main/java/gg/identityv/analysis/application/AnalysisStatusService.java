@@ -29,11 +29,12 @@ public class AnalysisStatusService {
         // 업로드 직후에는 작업이 아직 만들어지지 않았을 수 있다.
         return jobRepository.findLatestByUploadId(matchId)
                 .map(this::toStatus)
-                .orElseGet(() -> new AnalysisStatus(matchId, JobStatus.QUEUED, null, 0, null));
+                .orElseGet(() -> new AnalysisStatus(matchId, JobStatus.QUEUED, null, 0, null, null, null));
     }
 
     private AnalysisStatus toStatus(AnalysisJob job) {
         Long ahead = job.getStatus() == JobStatus.QUEUED ? jobRepository.countAheadOf(job.getId()) : null;
-        return new AnalysisStatus(job.getUploadId(), job.getStatus(), job.getStage(), job.getPercent(), ahead);
+        return new AnalysisStatus(job.getUploadId(), job.getStatus(), job.getStage(), job.getPercent(), ahead,
+                job.getMismatches(), job.getErrorStage());
     }
 }

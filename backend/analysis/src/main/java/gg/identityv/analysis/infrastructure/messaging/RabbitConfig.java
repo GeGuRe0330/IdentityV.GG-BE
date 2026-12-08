@@ -24,6 +24,11 @@ class RabbitConfig {
     }
 
     @Bean
+    Queue analysisResultQueue() {
+        return withDeadLetter(Queues.RESULT);
+    }
+
+    @Bean
     Queue analysisDeadLetterQueue() {
         return QueueBuilder.durable(Queues.DEAD_LETTER).build();
     }

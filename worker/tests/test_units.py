@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw, ImageFont
 
+from idv_worker import video
 from idv_worker.detectors import cipher_alert
 from idv_worker.messaging import parse_request
 from idv_worker.profiles import proxy_height, select_profile
@@ -31,6 +32,7 @@ def test_proxy_height_is_even():
     ("해독되지 않은 암호가 5개 남았습니다.", 5),
     ("해독되지 않은 암호가 1 개 남았습니다", 1),
     ("15개 남았습니다", None),
+    ("캐폭외지 않은 암호가 5개 낭앙습니다.", 5),
     ("생존자가 탈출구를 열 수 있습니다", 0),
     # 실제 영상에서 나온 인식 결과
     ("생존자가 랄출구를 몇 수 있습니다", 0),
@@ -106,3 +108,17 @@ def test_accepts_contract_request():
 def test_rejects_invalid_request(body):
     with pytest.raises(ValueError):
         parse_request(body)
+
+
+@pytest.mark.parametrize("returncode,errors", [
+    (-9, ""), (1, "x.mp4: Permission denied"), (1, "x.mp4: Input/output error"), (1, "Cannot allocate memory"),
+    (-11, "Invalid data found when processing input"), (1, ""),
+])
+def test_unclear_probe_failures_are_not_blamed_on_the_video(returncode, errors):
+    with pytest.raises(RuntimeError):
+        video._check_probe(returncode, errors)
+
+
+def test_broken_file_is_blamed_on_the_video():
+    with pytest.raises(video.UnreadableVideo):
+        video._check_probe(1, "[mov] moov atom not found\nx.mp4: Invalid data found when processing input")

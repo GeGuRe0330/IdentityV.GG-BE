@@ -87,7 +87,7 @@ class AnalysisFlowTest {
             amqpAdmin.declareQueue(queue);
             amqpAdmin.purgeQueue(queue.getName(), false);
         });
-        jdbcTemplate.execute("truncate analysis_jobs, uploads, event_publication restart identity");
+        jdbcTemplate.execute("truncate moments, state_snapshots, matches, analysis_jobs, uploads, event_publication restart identity");
     }
 
     @Test

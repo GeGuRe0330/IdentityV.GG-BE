@@ -14,8 +14,8 @@ from .profiles import PROXY_WIDTH
 # 스레드가 많을수록 메모리를 더 쓴다. 배포 서버(4코어)에 맞춘다.
 FFMPEG_THREADS = int(os.environ.get("FFMPEG_THREADS", "4"))
 PROBE_TIMEOUT_SECONDS = 60
-# 이 오류는 영상이 아니라 서버의 문제라 "영상 검증 실패"로 알리지 않는다.
-SERVER_ERRORS = ("No space left on device", "Permission denied", "Cannot allocate memory")
+# ffprobe가 이렇게 말할 때만 파일이 망가진 것으로 본다. 영상 검증 실패는 원본 삭제로 이어진다.
+BROKEN_FILE_ERRORS = ("Invalid data found when processing input", "moov atom not found")
 
 log = logging.getLogger(__name__)
 
@@ -31,6 +31,15 @@ class VideoInfo:
     duration_ms: int
 
 
+def _check_probe(returncode: int, errors: str) -> None:
+    if returncode == 0:
+        return
+    if returncode > 0 and any(sign in errors for sign in BROKEN_FILE_ERRORS):
+        raise UnreadableVideo("영상 파일이 망가졌습니다.")
+    log.error("ffprobe 실패 (%s): %s", returncode, errors[-2000:])
+    raise RuntimeError("영상 정보를 확인하지 못했습니다.")
+
+
 def probe(path: Path) -> VideoInfo:
     command = ["ffprobe", "-v", "error", "-select_streams", "v:0",
                "-show_entries", "stream=width,height:stream_side_data=rotation:format=duration",
@@ -38,7 +47,9 @@ def probe(path: Path) -> VideoInfo:
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=PROBE_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired as error:
-        raise UnreadableVideo("영상 정보를 읽는 데 너무 오래 걸립니다.") from error
+        # 느린 디스크일 수도 있다. 영상 탓이라고 확신할 수 없으면 처리 오류로 둔다(원본이 남는다).
+        raise RuntimeError("영상 정보를 읽는 데 너무 오래 걸립니다.") from error
+    _check_probe(result.returncode, result.stderr)
     try:
         data = json.loads(result.stdout)
         stream = data["streams"][0]
@@ -49,7 +60,7 @@ def probe(path: Path) -> VideoInfo:
     rotation = next((abs(int(s["rotation"])) for s in stream.get("side_data_list", []) if "rotation" in s), 0)
     if rotation % 180 == 90:  # 회전 정보가 있으면 ffmpeg가 돌려서 내보내므로 가로세로를 바꾼다.
         width, height = height, width
-    if result.returncode != 0 or width <= 0 or height <= 0 or duration_ms <= 0:
+    if width <= 0 or height <= 0 or duration_ms <= 0:
         raise UnreadableVideo("영상 정보를 읽을 수 없습니다.")
     return VideoInfo(width, height, duration_ms)
 
@@ -73,10 +84,9 @@ def make_proxy(source: Path, target: Path, height: int, duration_ms: int,
         if process.returncode != 0:
             errors.seek(0)
             tail = errors.read()[-2000:].decode("utf-8", "replace")
-            log.error("ffmpeg 변환 실패: %s", tail)
-            if any(sign in tail for sign in SERVER_ERRORS):
-                raise RuntimeError("서버 문제로 영상을 변환하지 못했습니다.")
-            raise UnreadableVideo("영상을 변환할 수 없습니다.")
+            log.error("ffmpeg 변환 실패 (%s): %s", process.returncode, tail)
+            # 정보는 읽힌 영상이라 영상 탓인지 알 수 없다. 처리 오류로 두어 원본을 남긴다.
+            raise RuntimeError("영상을 변환하지 못했습니다.")
 
 
 def crop_frames(path: Path, box: tuple[int, int, int, int], fps: int, scale: int) -> Iterator[np.ndarray]:
